@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="刘大帅哥的工作站">
+  <title>刘大帅哥的工作站</title>
+<!--  <link rel="icon" href="data:,">-->
+  <link rel="stylesheet" href="css/style.css?v=20261225-3">
+</head>
+<body>
+  <!-- 左侧导航，品牌名和时钟在所有页面都可见 -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <a class="brand" href="#/dashboard">刘大帅哥的工作站</a>
+      <div class="brand-time">
+        <p id="greeting">你好</p>
+        <p id="clock">正在读取时间…</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active" href="#/dashboard" data-view="dashboard">仪表盘</a>
+      <a class="nav-item" href="#/words" data-view="words">背单词</a>
+      <a class="nav-item" href="#/ask" data-view="ask">AI 问答</a>
+      <a class="nav-item" href="#/news" data-view="news">近日热点</a>
+      <a class="nav-item" href="#/resources" data-view="resources">学习资源</a>
+      <a class="nav-item" href="#/ledger" data-view="ledger">记账本</a>
+      <a class="nav-item" href="#/memo" data-view="memo">备忘录</a>
+    </nav>
+    <button class="theme-btn" id="themeToggle" type="button">深色模式</button>
+    <p class="author">作者：6liulele</p>
+  </aside>
+
+  <main class="main">
+    <!-- 页面 1：仪表盘 -->
+    <section class="view" id="view-dashboard">
+      <header class="page-head">
+        <h2>仪表盘</h2>
+      </header>
+
+      <div class="dash-grid">
+        <!-- 学习统计 -->
+        <section class="card stats-card">
+          <div class="card-head">
+            <h2 id="statsTitle">学习统计</h2>
+          </div>
+          <div class="stats-grid">
+            <div class="stat">
+              <p class="stat-num" id="statsWords">--</p>
+              <p class="stat-label">已学单词</p>
+              <p class="stat-sub" id="statsWordsSub">正在读取…</p>
+            </div>
+            <div class="stat">
+              <p class="stat-num" id="statsTodos">0/0</p>
+              <p class="stat-label">待办完成 / 全部</p>
+            </div>
+            <div class="stat">
+              <p class="stat-num" id="statsExams">0</p>
+              <p class="stat-label">考试日程</p>
+            </div>
+          </div>
+        </section>
+        <!-- 番茄钟 -->
+        <section class="card">
+          <div class="card-head">
+            <div class="pomo-title">
+              <h2 id="pomoTitle">番茄钟</h2>
+              <button class="btn pomo-setting-btn" id="pomoSettingBtn" type="button">设置时长</button>
+            </div>
+            <span class="badge" id="pomoCount">今日完成 0 次</span>
+          </div>
+          <div class="pomo-setting hidden" id="pomoPanel">
+            <label for="focusMinutes">专注时长</label>
+            <input class="input" id="focusMinutes" type="number" min="1" max="120" step="10" value="25">
+            <span>分钟</span>
+          </div>
+          <div class="pomo-modes" id="pomoModes">
+            <button class="pomo-mode active" data-mode="focus" id="focusModeBtn" type="button">专注 25 分钟</button>
+            <button class="pomo-mode" data-mode="break" type="button">休息 5 分钟</button>
+          </div>
+          <p class="pomo-status" id="pomoStatus">准备开始</p>
+          <p class="pomo-time" id="pomoTime">25:00</p>
+          <div class="btn-row">
+            <button class="btn primary" id="pomoStart" type="button">开始</button>
+            <button class="btn" id="pomoReset" type="button">重置</button>
+          </div>
+        </section>
+
+        <!-- 考试倒计时：仍放在仪表盘，点“设置日程”可管理多个日程 -->
+        <section class="card exam-card" id="examCard">
+          <div class="card-head">
+            <h2 id="examTitle">考试倒计时</h2>
+            <div class="card-tools">
+              <span class="badge" id="examCount">0 个日程</span>
+              <button class="btn" id="examManageBtn" type="button">设置日程</button>
+            </div>
+          </div>
+          <ul class="exam-list" id="examList"></ul>
+          <p class="empty hidden" id="examEmpty">还没有考试日程，点“设置日程”添加一个吧。</p>
+          <div class="exam-panel hidden" id="examPanel">
+            <form class="exam-form" id="examForm" novalidate>
+              <label for="examName">考试名称
+                <input class="input" id="examName" type="text" maxlength="20" placeholder="例如：英语六级">
+              </label>
+              <label for="examDate">考试时间
+                <input class="input" id="examDate" type="datetime-local">
+              </label>
+              <button class="btn primary" type="submit">添加日程</button>
+            </form>
+            <p class="form-msg" id="examMsg"></p>
+          </div>
+        </section>
+
+        <!-- 待办事项 -->
+        <section class="card todo-card">
+          <div class="card-head">
+            <h2>待办事项</h2>
+          </div>
+          <form class="todo-form" id="todoForm" novalidate>
+            <input class="input" id="todoInput" type="text" maxlength="80" placeholder="添加一个待办，例如：复习六级单词">
+            <button class="btn primary" type="submit">添加</button>
+          </form>
+          <p class="form-msg" id="todoMsg"></p>
+          <div class="todo-filters" id="todoFilters">
+            <button class="btn active" type="button" data-filter="all">全部</button>
+            <button class="btn" type="button" data-filter="active">未完成</button>
+            <button class="btn" type="button" data-filter="done">已完成</button>
+          </div>
+          <ul class="todo-list" id="todoList"></ul>
+          <p class="empty hidden" id="todoEmpty">还没有待办事项。</p>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- 页面 2：AI 问答 -->
+    <section class="view hidden ask-view" id="view-ask">
+      <header class="page-head ask-head">
+        <h2>AI 问答</h2>
+        <p class="sub" id="aiModel">当前模型：--</p>
+      </header>
+
+      <section class="card ask-card">
+        <form class="ask-form" id="askForm" novalidate>
+          <input class="input" id="askInput" type="text" maxlength="500" placeholder="输入你不懂的问题，例如：什么是PubMed？">
+          <button class="btn primary" id="askBtn" type="submit">提问</button>
+        </form>
+        <p class="form-msg" id="askMsg"></p>
+        <div class="ask-answer hidden" id="askAnswer"></div>
+        <div class="ask-history">
+          <div class="card-head">
+            <h3>历史提问</h3>
+            <button class="btn" id="clearHistoryBtn" type="button">清空历史</button>
+          </div>
+          <ul class="history-list" id="historyList"></ul>
+          <p class="empty hidden" id="historyEmpty">还没有提问记录。</p>
+        </div>
+      </section>
+    </section>
+
+    <!-- 页面 3：近日热点 -->
+    <section class="view hidden" id="view-news">
+      <header class="page-head">
+        <div>
+          <h2>近日热点</h2>
+          <p class="sub">近日科技热点，来自 IT之家、量子位、InfoQ 和 Solidot</p>
+        </div>
+        <button class="btn" id="newsRefreshBtn" type="button">刷新</button>
+      </header>
+      <section class="card news-card">
+        <div class="card-head">
+          <h2>科技热点</h2>
+          <span class="hint" id="newsMeta">正在加载…</span>
+        </div>
+        <ul class="news-list" id="newsList"></ul>
+        <p class="empty news-empty" id="newsEmpty">正在获取最新科技热点…</p>
+      </section>
+    </section>
+
+    <!-- 页面 4：学习资源 -->
+    <section class="view hidden" id="view-resources">
+      <header class="page-head">
+        <div>
+          <h2>学习资源</h2>
+        </div>
+        <span class="hint" id="resourceCount">共 16 个网站</span>
+      </header>
+      <section class="card resources-card">
+        <div class="resource-search">
+          <input class="input" id="resourceSearch" type="search" maxlength="40" placeholder="搜索网站、用途或标签，例如：AI">
+        </div>
+        <ul class="resource-list" id="resourceList"></ul>
+        <p class="empty hidden" id="resourceEmpty">没有找到匹配的学习资源，换个关键词试试。</p>
+      </section>
+    </section>
+
+    <!-- 页面 5：记账本 -->
+    <section class="view hidden" id="view-ledger">
+      <header class="page-head">
+        <div>
+          <h2>记账本</h2>
+        </div>
+      </header>
+
+      <div class="ledger-summary">
+        <section class="card ledger-stat-card">
+          <p class="ledger-stat-label">累计支出</p>
+          <p class="ledger-stat-num expense" id="ledgerExpenseTotal">¥0.00</p>
+        </section>
+        <section class="card ledger-stat-card">
+          <p class="ledger-stat-label">累计收入</p>
+          <p class="ledger-stat-num income" id="ledgerIncomeTotal">¥0.00</p>
+        </section>
+        <section class="card ledger-stat-card">
+          <p class="ledger-stat-label">当前结余</p>
+          <p class="ledger-stat-num" id="ledgerBalanceTotal">¥0.00</p>
+        </section>
+      </div>
+
+      <div class="ledger-layout">
+        <section class="card ledger-form-card">
+          <div class="card-head">
+            <h2>记一笔</h2>
+          </div>
+          <form class="ledger-form" id="ledgerForm" novalidate>
+            <div class="ledger-type" id="ledgerType">
+              <button class="ledger-type-btn active" type="button" data-type="expense">支出</button>
+              <button class="ledger-type-btn" type="button" data-type="income">收入</button>
+            </div>
+            <div class="ledger-field">
+              <label for="ledgerAmount">金额</label>
+              <div class="ledger-money">
+                <span>¥</span>
+                <input class="input" id="ledgerAmount" type="number" min="0.01" max="9999999" step="0.01" inputmode="decimal" placeholder="0.00">
+              </div>
+            </div>
+            <div class="ledger-field">
+              <label for="ledgerCategory">分类</label>
+              <select class="input" id="ledgerCategory"></select>
+            </div>
+            <div class="ledger-field">
+              <label for="ledgerDate">日期</label>
+              <input class="input" id="ledgerDate" type="date">
+            </div>
+            <div class="ledger-field">
+              <label for="ledgerNote">备注</label>
+              <input class="input" id="ledgerNote" type="text" maxlength="30" placeholder="例如：午饭">
+            </div>
+            <button class="btn primary" type="submit">添加记录</button>
+            <p class="form-msg" id="ledgerMsg"></p>
+          </form>
+        </section>
+
+        <section class="card ledger-list-card">
+          <div class="card-head">
+            <h2>收支明细</h2>
+            <span class="hint" id="ledgerCount">共 0 笔</span>
+          </div>
+          <div class="ledger-filters" id="ledgerFilters">
+            <button class="btn active" type="button" data-filter="all">全部</button>
+            <button class="btn" type="button" data-filter="expense">支出</button>
+            <button class="btn" type="button" data-filter="income">收入</button>
+          </div>
+          <ul class="ledger-list" id="ledgerList"></ul>
+          <p class="empty hidden" id="ledgerEmpty">还没有记账记录，先记一笔吧。</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- 页面 6：背单词 -->
+    <section class="view hidden" id="view-words">
+      <header class="page-head">
+        <div>
+          <h2>背单词</h2>
+          <p class="sub" id="wordBankInfo">加载中…</p>
+        </div>
+        <div class="tabs" id="wordTabs">
+          <button class="tab active" data-bank="cet6" type="button">六级</button>
+          <button class="tab" data-bank="kaoyan" type="button">考研</button>
+        </div>
+      </header>
+
+      <section class="card word-card">
+        <div class="word-area" id="wordArea"></div>
+        <div class="word-progress">
+          <div class="progress"><span id="wordProgressBar"></span></div>
+          <p class="hint" id="wordProgressText">加载中…</p>
+        </div>
+        <p class="form-msg" id="wordMsg"></p>
+        <div class="word-foot">
+          <button class="btn" id="showLearnedBtn" type="button">查看已学单词</button>
+        </div>
+        <div class="learned-panel hidden" id="learnedPanel">
+          <div class="card-head">
+            <h3>已学单词</h3>
+            <span class="hint" id="learnedCount"></span>
+          </div>
+          <ul class="learned-list" id="learnedList"></ul>
+          <p class="empty hidden" id="learnedEmpty">还没有已学单词。</p>
+          <div class="learned-foot">
+            <button class="btn" id="resetWordsBtn" type="button">重置进度</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 页面 7：备忘录 -->
+    <section class="view hidden" id="view-memo">
+      <header class="page-head">
+        <div>
+          <h2>备忘录</h2>
+        </div>
+      </header>
+
+      <div class="memo-layout">
+        <section class="card memo-editor-card" id="memoEditorCard">
+          <div class="card-head">
+            <h2 id="memoFormTitle">写一条备忘录</h2>
+            <span class="hint" id="memoToday"></span>
+          </div>
+          <form class="memo-form" id="memoForm" novalidate>
+            <input class="input" id="memoTitle" type="text" maxlength="40" placeholder="标题，例如：周五前交实验报告">
+            <textarea class="input memo-textarea" id="memoContent" maxlength="2000" placeholder="记下要记住的事…"></textarea>
+            <div class="memo-form-foot">
+              <span class="hint" id="memoCharCount">0 / 2000</span>
+              <div class="memo-actions">
+                <button class="btn hidden" id="memoCancelBtn" type="button">取消编辑</button>
+                <button class="btn primary" id="memoSaveBtn" type="submit">保存备忘录</button>
+              </div>
+            </div>
+            <p class="form-msg" id="memoMsg"></p>
+          </form>
+        </section>
+
+        <section class="card memo-list-card">
+          <div class="card-head">
+            <h2>备忘录列表</h2>
+            <span class="hint" id="memoCount">共 0 条</span>
+          </div>
+          <ul class="memo-list" id="memoList"></ul>
+          <p class="empty hidden" id="memoEmpty">还没有备忘录，先记一条吧。</p>
+        </section>
+      </div>
+    </section>
+
+  </main>
+  <script src="js/data.js?v=20261225-3"></script>
+  <script src="js/script.js?v=20261225-3"></script>
+</body>
+</html>
